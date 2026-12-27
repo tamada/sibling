@@ -25,6 +25,19 @@ pub(super) trait Nexter {
     fn next_with<'a>(&self, dirs: &'a impl Nextable, step: i32) -> Option<Dir<'a>>;
 }
 
+impl Nexter for Strategy {
+    fn next_with<'a>(&self, dirs: &'a impl Nextable, step: i32) -> Option<Dir<'a>> {
+        match self {
+            Self::First(strategy) => strategy.next_with(dirs, step),
+            Self::Last(strategy) => strategy.next_with(dirs, step),
+            Self::Previous(strategy) => strategy.next_with(dirs, step),
+            Self::Next(strategy) => strategy.next_with(dirs, step),
+            Self::Random(strategy) => strategy.next_with(dirs, step),
+            Self::Keep(strategy) => strategy.next_with(dirs, step),
+        }
+    }
+}
+
 #[derive(Debug)]
 pub(super) struct First {}
 #[derive(Debug)]
@@ -113,10 +126,6 @@ fn next_impl<'a>(dirs: &'a impl Nextable, step: i64) -> Option<Dir<'a>> {
     if next < 0 || next >= length {
         log::warn!("next_impl: out of range (next={next}, len={length})",);
         None
-    } else if next == 0 {
-        Some(Dir::new(dirs.dirs(), 0))
-    } else if next == length - 1 {
-        Some(Dir::new(dirs.dirs(), usize::try_from(length - 1).unwrap()))
     } else {
         Some(Dir::new(dirs.dirs(), usize::try_from(next).unwrap()))
     }

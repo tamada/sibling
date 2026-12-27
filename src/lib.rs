@@ -215,14 +215,7 @@ impl Nextable for Dir<'_> {
 
     /// Get the next directory using the given [`NexterType`] and step.
     fn next_with(&self, nexter: NexterType, step: i32) -> Option<Dir<'_>> {
-        match nexter.build() {
-            strategy::Strategy::First(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Last(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Previous(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Next(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Random(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Keep(strategy) => strategy.next_with(self, step),
-        }
+        nexter.build().next_with(self, step)
     }
 }
 
@@ -237,14 +230,7 @@ impl Nextable for Dirs {
 
     /// Get the next directory using the given [`NexterType`] and step.
     fn next_with(&self, nexter: NexterType, step: i32) -> Option<Dir<'_>> {
-        match nexter.build() {
-            strategy::Strategy::First(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Last(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Previous(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Next(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Random(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Keep(strategy) => strategy.next_with(self, step),
-        }
+        nexter.build().next_with(self, step)
     }
 }
 
