@@ -17,6 +17,20 @@ pub(super) enum Strategy {
     Keep(Keep),
 }
 
+impl Strategy {
+    /// Dispatch to the strategy this value holds.
+    pub(super) fn next_with<'a>(&self, dirs: &'a impl Nextable, step: i32) -> Option<Dir<'a>> {
+        match self {
+            Strategy::First(strategy) => strategy.next_with(dirs, step),
+            Strategy::Last(strategy) => strategy.next_with(dirs, step),
+            Strategy::Previous(strategy) => strategy.next_with(dirs, step),
+            Strategy::Next(strategy) => strategy.next_with(dirs, step),
+            Strategy::Random(strategy) => strategy.next_with(dirs, step),
+            Strategy::Keep(strategy) => strategy.next_with(dirs, step),
+        }
+    }
+}
+
 /// The trait for nexter.
 /// This trait defines the interface for obtaining the next directory.
 pub(super) trait Nexter {
@@ -113,10 +127,6 @@ fn next_impl<'a>(dirs: &'a impl Nextable, step: i64) -> Option<Dir<'a>> {
     if next < 0 || next >= length {
         log::warn!("next_impl: out of range (next={next}, len={length})",);
         None
-    } else if next == 0 {
-        Some(Dir::new(dirs.dirs(), 0))
-    } else if next == length - 1 {
-        Some(Dir::new(dirs.dirs(), usize::try_from(length - 1).unwrap()))
     } else {
         Some(Dir::new(dirs.dirs(), usize::try_from(next).unwrap()))
     }
