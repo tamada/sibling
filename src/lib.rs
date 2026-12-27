@@ -30,8 +30,6 @@ use std::str::FromStr;
 
 use clap::ValueEnum;
 
-use crate::strategy::Nexter;
-
 pub mod factory;
 mod strategy;
 
@@ -215,14 +213,7 @@ impl Nextable for Dir<'_> {
 
     /// Get the next directory using the given [`NexterType`] and step.
     fn next_with(&self, nexter: NexterType, step: i32) -> Option<Dir<'_>> {
-        match nexter.build() {
-            strategy::Strategy::First(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Last(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Previous(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Next(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Random(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Keep(strategy) => strategy.next_with(self, step),
-        }
+        nexter.build().next_with(self, step)
     }
 }
 
@@ -237,14 +228,7 @@ impl Nextable for Dirs {
 
     /// Get the next directory using the given [`NexterType`] and step.
     fn next_with(&self, nexter: NexterType, step: i32) -> Option<Dir<'_>> {
-        match nexter.build() {
-            strategy::Strategy::First(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Last(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Previous(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Next(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Random(strategy) => strategy.next_with(self, step),
-            strategy::Strategy::Keep(strategy) => strategy.next_with(self, step),
-        }
+        nexter.build().next_with(self, step)
     }
 }
 
@@ -637,6 +621,25 @@ mod tests {
             None => panic!("unexpected None"),
         }
         assert!(dirs.next_with(NexterType::Next, -11).is_none());
+    }
+
+    /// The first and last directories are found like any other index, and
+    /// stepping past either end finds nothing.
+    #[test]
+    fn test_next_with_at_boundaries() {
+        let base = PathBuf::from("testdata/basic");
+        let entries = vec![
+            PathBuf::from("testdata/basic/a"),
+            PathBuf::from("testdata/basic/b"),
+            PathBuf::from("testdata/basic/c"),
+        ];
+        let dirs = Dirs::new_with_wd(base, entries, PathBuf::from("testdata/basic/b"))
+            .expect("b is in the entries");
+
+        assert_eq!(dirs.next(NexterType::Next).map(|d| d.index()), Some(2));
+        assert_eq!(dirs.next(NexterType::Previous).map(|d| d.index()), Some(0));
+        assert!(dirs.next_with(NexterType::Next, 2).is_none());
+        assert!(dirs.next_with(NexterType::Previous, 2).is_none());
     }
 
     #[test]
