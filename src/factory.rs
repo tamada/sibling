@@ -14,8 +14,7 @@ use crate::{Dirs, Error, Result};
 /// See [`Nextable::current_index`](crate::Nextable::current_index).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, ValueEnum)]
 pub enum NotOnDirs {
-    /// Fail with [`Error::NotFound`]; the given current directory and the
-    /// target directories do not agree with each other.
+    /// Fail if the current directory is not one of the target directories.
     #[default]
     Error,
     /// Traverse as if the current directory were before the first one, hence,
