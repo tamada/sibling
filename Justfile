@@ -5,7 +5,7 @@ VERSION := `grep '^version = ' Cargo.toml | sed 's/version = "\(.*\)"/\1/g'`
 
 # show help message
 @help:
-    echo "Task runner for Gixor {{ VERSION }} with Just"
+    echo "Task runner for sibling {{ VERSION }} with Just"
     echo "Usage: just <recipe>"
     echo ""
     just --list
@@ -33,11 +33,3 @@ completions:
 # Generate the document site with Hugo
 site:
     hugo -s docs
-
-# Build the docker image for gixor
-docker:
-    docker build -t ghcr.io/tamada/btmeister:latest -t ghcr.io/tamada/btmeister:{{VERSION}} .
-
-# Build the docker image for multiple platforms and push them into ghcr.io
-docker_buildx:
-    docker buildx build --platform linux/arm64/v8,linux/amd64 --output=type=image,push=true -t ghcr.io/tamada/btmeister:latest -t ghcr.io/tamada/btmeister:{{VERSION}} .
