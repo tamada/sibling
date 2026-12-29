@@ -3,12 +3,12 @@ name: build
 # the secrets. Do not replace pull_request with pull_request_target; it runs the
 # code of the fork with the permissions of this repository.
 #
-# The push is limited to main, otherwise a branch of this repository is built
-# twice, by the push and by its pull request.
+# A branch of this repository is built twice, by the push and by its pull
+# request. It is intended, so that a branch is checked before the pull request.
 on:
   push:
     branches:
-      - main
+      - "**"
   pull_request:
 
 permissions:
