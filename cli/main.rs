@@ -152,6 +152,12 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
+
+    // Only the separator added between the supplied parent and the entry is native.
+    fn expected_path(parent: &str, entry: &str) -> String {
+        Path::new(parent).join(entry).display().to_string()
+    }
 
     fn perform_from(args: &[&str]) -> Result<Outcome> {
         let opts = cli::CliOpts::try_parse_from(args).expect("Failed to parse arguments");
@@ -167,14 +173,14 @@ mod tests {
     #[test]
     fn test_nexter_example() {
         let r = perform_ok(&["sibling", "testdata/basic/c"]);
-        assert_eq!(r.text, "testdata/basic/d");
+        assert_eq!(r.text, expected_path("testdata/basic", "d"));
         assert_eq!(r.status, Status::Success);
     }
 
     #[test]
     fn test_previous() {
         let r = perform_ok(&["sibling", "--type", "previous", "--step", "2", "testdata/basic/c"]);
-        assert_eq!(r.text, "testdata/basic/a");
+        assert_eq!(r.text, expected_path("testdata/basic", "a"));
         assert_eq!(r.status, Status::Success);
     }
 
@@ -182,11 +188,11 @@ mod tests {
     #[test]
     fn test_negative_step() {
         let r = perform_ok(&["sibling", "-s", "-3", "testdata/basic/d"]);
-        assert_eq!(r.text, "testdata/basic/a");
+        assert_eq!(r.text, expected_path("testdata/basic", "a"));
         assert_eq!(r.status, Status::Success);
 
         let r = perform_ok(&["sibling", "--type", "previous", "--step", "-2", "testdata/basic/d"]);
-        assert_eq!(r.text, "testdata/basic/f");
+        assert_eq!(r.text, expected_path("testdata/basic", "f"));
         assert_eq!(r.status, Status::Success);
     }
 
@@ -195,7 +201,11 @@ mod tests {
     fn test_zero_step() {
         for nexter in ["next", "previous"] {
             let r = perform_ok(&["sibling", "--type", nexter, "-s", "0", "testdata/basic/d"]);
-            assert_eq!(r.text, "testdata/basic/d", "--type {nexter}");
+            assert_eq!(
+                r.text,
+                expected_path("testdata/basic", "d"),
+                "--type {nexter}"
+            );
         }
     }
 
@@ -222,7 +232,7 @@ mod tests {
     #[test]
     fn test_base_path() {
         let r = perform_ok(&["sibling", "--base-path", "testdata/basic", "testdata/basic/c"]);
-        assert_eq!(r.text, "testdata/basic/d");
+        assert_eq!(r.text, expected_path("testdata/basic", "d"));
         assert_eq!(r.status, Status::Success);
     }
 
@@ -238,7 +248,8 @@ mod tests {
     #[test]
     fn test_no_more_siblings_in_csv() {
         let r = perform_ok(&["sibling", "--format", "csv", "testdata/basic/z"]);
-        assert_eq!(r.text, r#""testdata/basic/z","",26,-1,26"#);
+        let current = expected_path("testdata/basic", "z");
+        assert_eq!(r.text, format!(r#""{current}","",26,-1,26"#));
         assert_eq!(r.status, Status::NoMoreSibling);
     }
 
@@ -274,7 +285,7 @@ mod tests {
     #[test]
     fn test_no_exist_list_with_all() {
         let r = perform_ok(&["sibling", "--all", "testdata/no_exist_list.txt"]);
-        assert_eq!(r.text, "testdata/no_such_dir_a");
+        assert_eq!(r.text, expected_path("testdata", "no_such_dir_a"));
         assert_eq!(r.status, Status::Success);
     }
 
@@ -293,7 +304,7 @@ mod tests {
             "testdata/worried",
             "testdata/basic/c",
         ]);
-        assert_eq!(r.text, "testdata/worried/dir with spaces");
+        assert_eq!(r.text, expected_path("testdata/worried", "dir with spaces"));
         assert_eq!(r.status, Status::Success);
     }
 
@@ -323,11 +334,11 @@ mod tests {
     #[test]
     fn test_from_file() {
         let r = perform_ok(&["sibling", "--type", "next", "testdata/basic/dirlist.txt"]);
-        assert_eq!(r.text, "testdata/basic/a");
+        assert_eq!(r.text, expected_path("testdata/basic", "a"));
         assert_eq!(r.status, Status::Success);
 
         let r = perform_ok(&["sibling", "--type", "next", "--step", "3", "testdata/basic/dirlist.txt"]);
-        assert_eq!(r.text, "testdata/basic/c");
+        assert_eq!(r.text, expected_path("testdata/basic", "c"));
 
         let r = perform_ok(&["sibling", "--type", "previous", "testdata/basic/dirlist.txt"]);
         assert_eq!(r.text, "");

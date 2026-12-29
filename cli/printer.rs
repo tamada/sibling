@@ -212,9 +212,14 @@ mod tests {
         let dirs = DirsFactory::create_with(&config).expect("Failed to create Dirs");
         let next = dirs.next(NexterType::Next);
 
+        let parent = Path::new("testdata/worried");
         assert_eq!(
             result_string(&dirs, next, &opts_of(Format::List)),
-            "   1 * testdata/worried/dir with spaces\n   2 > testdata/worried/multibyte_chars_\u{1f44d}"
+            format!(
+                "   1 * {}\n   2 > {}",
+                parent.join("dir with spaces").display(),
+                parent.join("multibyte_chars_\u{1f44d}").display()
+            )
         );
     }
 
