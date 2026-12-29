@@ -1,8 +1,15 @@
 name: build
+# The pull requests from forks are built with the read-only token and without
+# the secrets. Do not replace pull_request with pull_request_target; it runs the
+# code of the fork with the permissions of this repository.
+#
+# The push is limited to main, otherwise a branch of this repository is built
+# twice, by the push and by its pull request.
 on:
   push:
     branches:
-      - "**"
+      - main
+  pull_request:
 
 permissions:
   contents: read
@@ -46,4 +53,7 @@ jobs:
         with:
           github-token: ${{ secrets.github_token }}
           path-to-lcov: coverage.lcov
+          # The report of the coverage must not fail the pull requests, since
+          # the token for the ones from forks is read-only.
+          fail-on-error: ${{ github.event_name != 'pull_request' }}
         if: matrix.os == 'ubuntu-latest'
